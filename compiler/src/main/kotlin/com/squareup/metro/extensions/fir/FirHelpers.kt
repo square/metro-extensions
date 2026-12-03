@@ -36,7 +36,6 @@ import org.jetbrains.kotlin.fir.resolve.typeResolver
 import org.jetbrains.kotlin.fir.scopes.createImportingScopes
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -55,7 +54,7 @@ import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildFunctionTypeRefCopy
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -68,12 +67,7 @@ internal fun buildAnnotationWithScope(
 ): FirAnnotation {
   return buildAnnotation {
     annotationTypeRef =
-      ConeClassLikeTypeImpl(
-          ConeClassLikeLookupTagImpl(classId),
-          emptyArray(),
-          isMarkedNullable = false,
-        )
-        .toFirResolvedTypeRef()
+      classId.constructClassLikeType(emptyArray(), isMarkedNullable = false).toFirResolvedTypeRef()
     argumentMapping = buildAnnotationArgumentMapping { mapping[argName] = scopeArg }
   }
 }
@@ -93,12 +87,7 @@ internal fun buildAnnotationCallWithScope(
   containingSymbol: FirBasedSymbol<*>,
   session: FirSession,
 ): FirAnnotationCall {
-  val annotationType =
-    ConeClassLikeTypeImpl(
-      ConeClassLikeLookupTagImpl(classId),
-      emptyArray(),
-      isMarkedNullable = false,
-    )
+  val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
   val annotationClassSymbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)!!
   val constructorSymbol =
     (annotationClassSymbol as FirClassSymbol<*>)
@@ -422,8 +411,7 @@ private fun resolvedUserTypeRefByClassId(
       .orEmpty()
       .map { projection -> resolveTypeProjection(projection, ownerSymbol, session) ?: return null }
       .toTypedArray()
-  return ConeClassLikeTypeImpl(
-    ConeClassLikeLookupTagImpl(classId),
+  return classId.constructClassLikeType(
     typeArguments,
     isMarkedNullable = userTypeRef.isMarkedNullable,
   )
@@ -810,19 +798,10 @@ internal fun buildClassExpression(
   compatContext: CompatContext,
 ): FirExpression {
   val classId = classSymbol.classId
-  val classType =
-    ConeClassLikeTypeImpl(
-      ConeClassLikeLookupTagImpl(classId),
-      emptyArray(),
-      isMarkedNullable = false,
-    )
+  val classType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
   val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
   val kClassType =
-    ConeClassLikeTypeImpl(
-      ConeClassLikeLookupTagImpl(kClassClassId),
-      arrayOf(classType),
-      isMarkedNullable = false,
-    )
+    kClassClassId.constructClassLikeType(arrayOf(classType), isMarkedNullable = false)
 
   return buildGetClassCall {
     coneTypeOrNull = kClassType

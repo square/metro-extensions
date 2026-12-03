@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
+import org.jetbrains.kotlin.fir.FirImplementationDetail
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
@@ -56,7 +57,6 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -68,7 +68,7 @@ import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirTypeProjection
 import org.jetbrains.kotlin.fir.types.FirTypeRef
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.name.CallableId
@@ -366,21 +366,11 @@ public class ContributesMultibindingScopedFir(
     val functionName = "binds${outerClassId.shortClassName.identifier}"
     val callableId = CallableId(classId, Name.identifier(functionName))
 
-    val scopedType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.SCOPED),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val scopedType = ClassIds.SCOPED.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val outerClassType = outerOwner.defaultType()
     val paramName = outerClassId.shortClassName.identifier.replaceFirstChar { it.lowercase() }
     // Build the dispatch receiver type manually since classSymbol isn't bound to FIR yet
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -466,12 +456,7 @@ public class ContributesMultibindingScopedFir(
       scopedSymbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>().firstOrNull()
         ?: return null
     val scopedType = scopedSymbol.defaultType()
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -587,12 +572,7 @@ public class ContributesMultibindingScopedFir(
     classId: ClassId,
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotationCall {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()
@@ -657,6 +637,11 @@ private class NonAcceptingAnnotationCall(
 
   override val annotationResolvePhase: FirAnnotationResolvePhase
     get() = delegate.annotationResolvePhase
+
+  @FirImplementationDetail
+  override fun replaceSource(newSource: KtSourceElement?) {
+    delegate.replaceSource(newSource)
+  }
 
   override fun replaceConeTypeOrNull(newConeTypeOrNull: ConeKotlinType?) {
     delegate.replaceConeTypeOrNull(newConeTypeOrNull)

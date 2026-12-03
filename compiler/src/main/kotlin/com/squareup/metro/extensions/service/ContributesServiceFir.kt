@@ -56,7 +56,6 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -66,7 +65,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.toEffectiveVisibility
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -453,18 +452,10 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
   private fun buildAppScopeClassExpression(): FirExpression? {
     val appScopeClassId = ClassIds.APP_SCOPE
     val appScopeType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(appScopeClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      appScopeClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
     val kClassType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(kClassClassId),
-        arrayOf(appScopeType),
-        isMarkedNullable = false,
-      )
+      kClassClassId.constructClassLikeType(arrayOf(appScopeType), isMarkedNullable = false)
     val appScopeSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(appScopeClassId) ?: return null
 
@@ -495,17 +486,8 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
 
     val outerClassType = outerOwner.defaultType()
     val serviceCreatorType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.SERVICE_CREATOR),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.SERVICE_CREATOR.constructClassLikeType(emptyArray(), isMarkedNullable = false)
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -591,18 +573,9 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
     val replacedProviderType = providerTypeOf(replacedType)
     val fakeProviderType = providerTypeOf(fakeType)
     val serviceCreatorType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.SERVICE_CREATOR),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.SERVICE_CREATOR.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(nestedClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = nestedClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val replacedName = replacedClassId.shortClassName.identifier
 
@@ -735,12 +708,7 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
         ?: return null
 
     val fakeType = fakeOwner.defaultType()
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -788,11 +756,7 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
   }
 
   private fun providerTypeOf(providedType: ConeKotlinType) =
-    ConeClassLikeTypeImpl(
-      ConeClassLikeLookupTagImpl(ClassIds.PROVIDER),
-      arrayOf(providedType),
-      isMarkedNullable = false,
-    )
+    ClassIds.PROVIDER.constructClassLikeType(arrayOf(providedType), isMarkedNullable = false)
 
   /**
    * Build `@ContributesTo(scope, replaces =
@@ -814,18 +778,9 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
 
     // Build resolved class references for the raw and generated service contribution classes.
     val getClassCalls = replacedContributionClassIds.map { replacedId ->
-      val replacedType =
-        ConeClassLikeTypeImpl(
-          ConeClassLikeLookupTagImpl(replacedId),
-          emptyArray(),
-          isMarkedNullable = false,
-        )
+      val replacedType = replacedId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
       val kClassType =
-        ConeClassLikeTypeImpl(
-          ConeClassLikeLookupTagImpl(kClassClassId),
-          arrayOf(replacedType),
-          isMarkedNullable = false,
-        )
+        kClassClassId.constructClassLikeType(arrayOf(replacedType), isMarkedNullable = false)
       val resolvedSymbol = session.symbolProvider.getClassLikeSymbolByClassId(replacedId)
       buildGetClassCall {
         coneTypeOrNull = kClassType
@@ -845,11 +800,7 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
     }
 
     val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.CONTRIBUTES_TO),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.CONTRIBUTES_TO.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val annotationClassSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(ClassIds.CONTRIBUTES_TO)!!
     val constructorSymbol =
@@ -914,12 +865,7 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
   }
 
   private fun buildSimpleAnnotation(classId: ClassId): FirAnnotation {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotation {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()
@@ -935,12 +881,7 @@ public class ContributesServiceFir(session: FirSession, private val compatContex
     classId: ClassId,
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotationCall {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()
