@@ -6,11 +6,16 @@
 
 ### Changed
 
+- Built against Kotlin `2.5.0-RC2` and Metro `1.6.0`.
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- Fix `NoClassDefFoundError: org/jetbrains/kotlin/fir/types/impl/ConeClassLikeTypeImpl` on Kotlin `2.5`, where the class moved to `fir.types`.
+- Fix a `LineNumberMapper.markLineNumber` assertion failure in the Kotlin daemon when a `@ContributesMultibindingScoped` class has a constructor parameter with a non-null default value.
 
 ### Security
 
