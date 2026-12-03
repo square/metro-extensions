@@ -78,8 +78,23 @@ private class ContributesMultibindingScopedIrTransformer(
       declaration.startOffset = UNDEFINED_OFFSET
       declaration.endOffset = UNDEFINED_OFFSET
       declaration.body?.transformChildrenVoid(GeneratedBodyOffsetTransformer)
+      clearDefaultValueOffsets(declaration)
     }
     return result
+  }
+
+  /**
+   * Default values are copied from the scoped class's constructor and keep offsets into that
+   * class's file, but generated functions live in a generated file. The JVM backend moves default
+   * values into the `$default` function body and fails to map those offsets to line numbers there.
+   */
+  private fun clearDefaultValueOffsets(declaration: IrSimpleFunction) {
+    for (parameter in declaration.parameters) {
+      val defaultValue = parameter.defaultValue ?: continue
+      defaultValue.startOffset = UNDEFINED_OFFSET
+      defaultValue.endOffset = UNDEFINED_OFFSET
+      defaultValue.transformChildrenVoid(GeneratedBodyOffsetTransformer)
+    }
   }
 
   private fun hasGeneratedParent(declaration: IrDeclaration): Boolean {
