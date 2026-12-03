@@ -44,7 +44,6 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -53,7 +52,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.toEffectiveVisibility
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -170,12 +169,7 @@ public class ContributesRobotFir(session: FirSession, private val compatContext:
       robotSymbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>().firstOrNull()
         ?: return null
     val robotType = robotSymbol.defaultType()
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -250,12 +244,7 @@ public class ContributesRobotFir(session: FirSession, private val compatContext:
         ?: return emptyList()
 
     val outerClassType = outerSymbol.defaultType()
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(owner.classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = owner.classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -341,12 +330,7 @@ public class ContributesRobotFir(session: FirSession, private val compatContext:
     classId: ClassId,
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotationCall {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()

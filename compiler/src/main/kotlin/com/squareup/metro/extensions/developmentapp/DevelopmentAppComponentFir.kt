@@ -48,7 +48,6 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -57,7 +56,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.toEffectiveVisibility
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -247,8 +246,7 @@ public class DevelopmentAppComponentFir(
 
     // Supertype: DevelopmentAppComponent.Factory
     val devAppFactoryType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.DEVELOPMENT_APP_COMPONENT_FACTORY),
+      ClassIds.DEVELOPMENT_APP_COMPONENT_FACTORY.constructClassLikeType(
         emptyArray(),
         isMarkedNullable = false,
       )
@@ -297,26 +295,13 @@ public class DevelopmentAppComponentFir(
 
     // Return type: MetroComponent (the parent of Factory)
     val metroComponentType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(metroComponentSymbol.classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      metroComponentSymbol.classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(factoryClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val dispatchType = factoryClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     // Parameter type: android.app.Application
     val applicationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.APPLICATION),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.APPLICATION.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     return buildNamedFunction {
       isLocal = false
@@ -432,8 +417,7 @@ public class DevelopmentAppComponentFir(
 
     // Supertype: DevelopmentLoginScreenComponent
     val loginScreenType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.DEVELOPMENT_LOGIN_SCREEN_COMPONENT),
+      ClassIds.DEVELOPMENT_LOGIN_SCREEN_COMPONENT.constructClassLikeType(
         emptyArray(),
         isMarkedNullable = false,
       )
@@ -513,19 +497,10 @@ public class DevelopmentAppComponentFir(
 
   /** Build a `ScopeClass::class` expression from a ClassId. */
   private fun buildScopeClassExpression(scopeClassId: ClassId): FirExpression? {
-    val scopeType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(scopeClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val scopeType = scopeClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
     val kClassType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(kClassClassId),
-        arrayOf(scopeType),
-        isMarkedNullable = false,
-      )
+      kClassClassId.constructClassLikeType(arrayOf(scopeType), isMarkedNullable = false)
     val scopeSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(scopeClassId) ?: return null
     return buildGetClassCall {
@@ -544,11 +519,7 @@ public class DevelopmentAppComponentFir(
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall? {
     val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.CONTRIBUTES_TO),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.CONTRIBUTES_TO.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val annotationClassSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(ClassIds.CONTRIBUTES_TO) ?: return null
     val constructorSymbol =
@@ -591,11 +562,7 @@ public class DevelopmentAppComponentFir(
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
     val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.DEPENDENCY_GRAPH),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.DEPENDENCY_GRAPH.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val annotationClassSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(ClassIds.DEPENDENCY_GRAPH)!!
     val constructorSymbol =
@@ -707,18 +674,9 @@ public class DevelopmentAppComponentFir(
     val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
 
     val getClassCalls = classIds.mapNotNull { classId ->
-      val classType =
-        ConeClassLikeTypeImpl(
-          ConeClassLikeLookupTagImpl(classId),
-          emptyArray(),
-          isMarkedNullable = false,
-        )
+      val classType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
       val kClassType =
-        ConeClassLikeTypeImpl(
-          ConeClassLikeLookupTagImpl(kClassClassId),
-          arrayOf(classType),
-          isMarkedNullable = false,
-        )
+        kClassClassId.constructClassLikeType(arrayOf(classType), isMarkedNullable = false)
       val resolvedSymbol =
         session.symbolProvider.getClassLikeSymbolByClassId(classId) ?: return@mapNotNull null
 
@@ -744,18 +702,10 @@ public class DevelopmentAppComponentFir(
   private fun buildAppScopeClassExpression(): FirExpression? {
     val appScopeClassId = ClassIds.APP_SCOPE
     val appScopeType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(appScopeClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      appScopeClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
     val kClassType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(kClassClassId),
-        arrayOf(appScopeType),
-        isMarkedNullable = false,
-      )
+      kClassClassId.constructClassLikeType(arrayOf(appScopeType), isMarkedNullable = false)
     val appScopeSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(appScopeClassId) ?: return null
 
@@ -777,12 +727,7 @@ public class DevelopmentAppComponentFir(
     classId: ClassId,
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotationCall {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()
