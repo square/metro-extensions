@@ -25,10 +25,10 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -44,7 +44,7 @@ jobs:
 
       - name: Extract release notes
         id: release_notes
-        uses: ffurrer2/extract-release-notes@v3
+        uses: ffurrer2/extract-release-notes@v3.1.0
 
       - name: Check if pre-release
         id: prerelease
@@ -57,7 +57,7 @@ jobs:
           fi
 
       - name: Create release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.5
         with:
           body: ${{ steps.release_notes.outputs.release_notes }}
           prerelease: ${{ steps.prerelease.outputs.isPrerelease }}

@@ -20,9 +20,9 @@ jobs:
     outputs:
       kotlin-versions: ${{ steps.kotlin-versions.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - id: kotlin-versions
-        uses: ./.github/actions/kotlin-versions
+        uses: $/.github/actions/kotlin-versions
 #        with:
           # preview-versions: 2.3.20-RC, 2.4.0-Beta1
 #          preview-versions: 2.3.20
@@ -38,16 +38,16 @@ jobs:
 
     name: metro-compatibility (Kotlin ${{ matrix.kotlin-version }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Checkout Metro
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           repository: ZacSweers/metro
           path: metro
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           java-version: '25'
@@ -59,7 +59,7 @@ jobs:
         run: ./gradlew -p integration-tests test -PuseLocalMetro -PlocalMetroPath=metro --stacktrace --show-version -Pkotlin.version=${{ matrix.kotlin-version }}
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         if: failure()
         with:
           name: metro-compat-test-results-kotlin-${{ matrix.kotlin-version }}

@@ -19,9 +19,9 @@ jobs:
     outputs:
       kotlin-versions: ${{ steps.kotlin-versions.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - id: kotlin-versions
-        uses: ./.github/actions/kotlin-versions
+        uses: $/.github/actions/kotlin-versions
 #        with:
           # preview-versions: 2.3.20-RC, 2.4.0-Beta1
 #          preview-versions: 2.3.20
@@ -37,10 +37,10 @@ jobs:
 
     name: test (Kotlin ${{ matrix.kotlin-version }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -48,7 +48,7 @@ jobs:
         run: ./gradlew test --stacktrace --show-version --continue -Pkotlin.version=${{ matrix.kotlin-version }}
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         if: ${{ failure() }}
         with:
           name: test-results-${{ github.job }}-kotlin-${{ matrix.kotlin-version }}
@@ -59,10 +59,10 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -74,10 +74,10 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -89,10 +89,10 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -106,10 +106,10 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -117,7 +117,7 @@ jobs:
         run: ./gradlew -p build-logic release --stacktrace --show-version --continue
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         if: ${{ failure() }}
         with:
           name: test-results-${{ github.job }}
@@ -128,10 +128,10 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
-        uses: ./.github/actions/setup-action
+        uses: $/.github/actions/setup-action
         with:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -139,7 +139,7 @@ jobs:
         run: ./gradlew -p gradle-plugin release --stacktrace --show-version --continue
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         if: ${{ failure() }}
         with:
           name: test-results-${{ github.job }}
