@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 package com.test
 
 import com.squareup.anvil.extension.ContributesRobot

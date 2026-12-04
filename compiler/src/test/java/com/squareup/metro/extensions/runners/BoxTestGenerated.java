@@ -125,6 +125,12 @@ public class BoxTestGenerated extends AbstractBoxTest {
     }
 
     @Test
+    @TestMetadata("nonNullDefaultConstructorArgument.kt")
+    public void testNonNullDefaultConstructorArgument() {
+      run("nonNullDefaultConstructorArgument.kt");
+    }
+
+    @Test
     @TestMetadata("replacedScopedBinding.kt")
     public void testReplacedScopedBinding() {
       run("replacedScopedBinding.kt");

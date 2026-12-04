@@ -42,7 +42,6 @@ import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -50,7 +49,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toEffectiveVisibility
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -199,18 +198,10 @@ public class ContributesFeatureFlagFir(
   private fun buildAppScopeClassExpression(): FirExpression? {
     val appScopeClassId = ClassIds.APP_SCOPE
     val appScopeType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(appScopeClassId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      appScopeClassId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     val kClassClassId = ClassId(FqName("kotlin.reflect"), Name.identifier("KClass"))
     val kClassType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(kClassClassId),
-        arrayOf(appScopeType),
-        isMarkedNullable = false,
-      )
+      kClassClassId.constructClassLikeType(arrayOf(appScopeType), isMarkedNullable = false)
     val appScopeSymbol =
       session.symbolProvider.getClassLikeSymbolByClassId(appScopeClassId) ?: return null
 
@@ -237,17 +228,8 @@ public class ContributesFeatureFlagFir(
     val callableId = CallableId(classId, Name.identifier(functionName))
 
     val featureFlagType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(ClassIds.FEATURE_FLAG),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
-    val dispatchType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+      ClassIds.FEATURE_FLAG.constructClassLikeType(emptyArray(), isMarkedNullable = false)
+    val dispatchType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
 
     val functionSymbol = FirNamedFunctionSymbol(callableId)
 
@@ -295,12 +277,7 @@ public class ContributesFeatureFlagFir(
     classId: ClassId,
     containingSymbol: FirBasedSymbol<*>,
   ): FirAnnotationCall {
-    val annotationType =
-      ConeClassLikeTypeImpl(
-        ConeClassLikeLookupTagImpl(classId),
-        emptyArray(),
-        isMarkedNullable = false,
-      )
+    val annotationType = classId.constructClassLikeType(emptyArray(), isMarkedNullable = false)
     return buildAnnotationCall {
       annotationTypeRef = annotationType.toFirResolvedTypeRef()
       argumentMapping = buildAnnotationArgumentMapping()
