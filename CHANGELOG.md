@@ -6,7 +6,7 @@
 
 ### Changed
 
-- Built against Kotlin `2.5.0-RC2` and Metro `1.6.0`.
+- Built against Kotlin `2.5.0` and Metro `1.6.0`.
 
 ### Deprecated
 
