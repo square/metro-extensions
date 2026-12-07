@@ -6,21 +6,27 @@
 
 ### Changed
 
-- Built against Kotlin `2.5.0` and Metro `1.6.0`.
-
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
-- Fix `NoClassDefFoundError: org/jetbrains/kotlin/fir/types/impl/ConeClassLikeTypeImpl` on Kotlin `2.5`, where the class moved to `fir.types`.
-- Fix a `LineNumberMapper.markLineNumber` assertion failure in the Kotlin daemon when a `@ContributesMultibindingScoped` class has a constructor parameter with a non-null default value.
-
 ### Security
 
 ### Other Notes & Contributions
 
+
+## [0.0.17] - 2026-12-07
+
+### Changed
+
+- Built against Kotlin `2.5.0` and Metro `1.6.0`. The compiler plugin requires Kotlin `2.5` compilers; it no longer works with Kotlin `2.4.x`.
+
+### Fixed
+
+- Fix `NoClassDefFoundError: org/jetbrains/kotlin/fir/types/impl/ConeClassLikeTypeImpl` on Kotlin `2.5`, where the class moved to `fir.types`.
+- Fix a `LineNumberMapper.markLineNumber` assertion failure in the Kotlin daemon when a `@ContributesMultibindingScoped` class has a constructor parameter with a non-null default value.
 
 ## [0.0.16] - 2026-11-24
 
@@ -163,7 +169,8 @@
 - Support for `@ContributesRobot`.
 
 
-[Unreleased]: https://github.com/square/metro-extensions/compare/0.0.16...HEAD
+[Unreleased]: https://github.com/square/metro-extensions/compare/0.0.17...HEAD
+[0.0.17]: https://github.com/square/metro-extensions/compare/0.0.17
 [0.0.16]: https://github.com/square/metro-extensions/compare/0.0.16
 [0.0.15]: https://github.com/square/metro-extensions/compare/0.0.15
 [0.0.14]: https://github.com/square/metro-extensions/compare/0.0.14
