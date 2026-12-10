@@ -5,35 +5,38 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5'
+        - 'actions/setup-java@v5.7.0'
         - 'actions/upload-artifact@v6.0.0'
-        - 'gradle/actions@v5'
+        - 'gradle/actions@v5.0.2'
     '.github/workflows/metro-compatibility.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5'
+        - 'actions/setup-java@v5.7.0'
         - 'actions/upload-artifact@v6.0.0'
-        - 'gradle/actions@v5'
+        - 'gradle/actions@v5.0.2'
     '.github/workflows/publish-release.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5'
+        - 'actions/setup-java@v5.7.0'
         - 'ffurrer2/extract-release-notes@v3.1.0'
-        - 'gradle/actions@v5'
+        - 'gradle/actions@v5.0.2'
         - 'softprops/action-gh-release@v3.0.5'
     '.github/workflows/publish-snapshot.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5'
-        - 'gradle/actions@v5'
+        - 'actions/setup-java@v5.7.0'
+        - 'gradle/actions@v5.0.2'
     '.github/workflows/renovate.yml':
         - 'actions/checkout@v6.1.0'
         - 'renovatebot/github-action@v46.1.1'
+    '.github/workflows/verify-actions-lock.yml':
+        - 'actions/checkout@v6.1.0'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/checkout@v6.1.0':
         ref: 'v6.1.0'
         commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-java@v5':
-        ref: 'v5'
+    'actions/setup-java@v5.7.0':
+        ref: 'v5.7.0'
         commit: 'sha1-b6effb05e454b25005698d916606bdc6ffcbf961'
         owner_id: 44036562
         repo_id: 196057608
@@ -47,8 +50,13 @@ dependencies:
         commit: 'sha1-273da39a24fb7db106a35526c8162815faffd31d'
         owner_id: 18243954
         repo_id: 236301928
-    'gradle/actions@v5':
-        ref: 'v5'
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
+    'gradle/actions@v5.0.2':
+        ref: 'v5.0.2'
         commit: 'sha1-0723195856401067f7a2779048b490ace7a47d7c'
         owner_id: 124156
         repo_id: 743626948
